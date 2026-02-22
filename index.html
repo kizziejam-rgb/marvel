@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JOEURHY</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Questrial&display=swap" rel="stylesheet">
+
+    <style>
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100vh;
+            background-color: #000; color: white;
+            font-family: 'Questrial', sans-serif;
+            overflow: hidden; perspective: 1000px; 
+        }
+
+        .bg-layer {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-size: cover; background-position: center;
+            filter: blur(10px); z-index: -1;
+            transition: opacity 1.5s ease-in-out; opacity: 0;
+        }
+        
+        #bg-default { background-image: url('m bg.jpg'); opacity: 1; }
+        #bg-cap { background-image: url('m 2nd bg.jpg'); }
+        #bg-iron { background-image: url('m 3rd bg.jpg'); }
+        #bg-thor { background-image: url('m 4th bg.jpg'); }
+
+        body.show-cap #bg-default { opacity: 0; }
+        body.show-cap #bg-cap { opacity: 1; }
+        body.show-iron #bg-default { opacity: 0; }
+        body.show-iron #bg-iron { opacity: 1; }
+        body.show-thor #bg-default { opacity: 0; }
+        body.show-thor #bg-thor { opacity: 1; }
+
+        #hero-selection {
+            height: 100vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            position: absolute; width: 100%; z-index: 2;
+        }
+
+        #archive-section {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100vh;
+            display: flex; flex-direction: column; justify-content: center;
+            align-items: center; opacity: 0; transform: scale(0.9);
+            pointer-events: none; transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 3;
+        }
+
+        .show-archive #hero-selection { transform: scale(1.2); opacity: 0; pointer-events: none; }
+        .show-archive #archive-section { opacity: 1; transform: scale(1); pointer-events: auto; }
+
+        .marvel-logo { width: 100px; margin-bottom: 20px; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.4)); }
+        
+        .assemble-text {
+            font-family: 'Instrument Serif', serif; text-transform: uppercase;
+            margin: 0; line-height: 0.9;
+            background: linear-gradient(to right, #fff 20%, #ED1D24 40%, #ED1D24 60%, #fff 80%);
+            background-size: 200% auto; -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent; animation: textShine 4s linear infinite;
+        }
+        @keyframes textShine { to { background-position: 200% center; } }
+
+        .deploy-text { font-size: 1.1rem; margin-top: 15px; letter-spacing: 3px; text-transform: uppercase; opacity: 0.85; }
+
+        .hero-container { display: flex; gap: 60px; margin-top: 40px; margin-bottom: 30px; }
+        .hero-btn { width: 150px; cursor: pointer; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); filter: drop-shadow(2px 0 0 white) drop-shadow(-2px 0 0 white) drop-shadow(0 2px 0 white) drop-shadow(0 -2px 0 white); }
+        .hero-btn:hover { transform: scale(1.1) translateY(-10px); filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.8)); }
+
+        .audio-wrapper {
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 25px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+        .play-pause-btn {
+            background: #ED1D24;
+            border: none;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            transition: 0.3s;
+        }
+        .play-pause-btn:hover { transform: scale(1.1); box-shadow: 0 0 10px #ED1D24; }
+        .track-info { font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; color: #aaa; }
+
+
+        .media-frame {
+            position: relative; margin: 20px 0; width: 550px; height: 310px; 
+            overflow: hidden; border: 4px solid white;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+            transform: rotate(-0.5deg); background: #000;
+        }
+        .subject-media { width: 100%; height: 100%; object-fit: cover; display: none; }
+        .subject-media.active { display: block; }
+        .scan-line {
+            position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+            background: rgba(255, 255, 255, 0.5); box-shadow: 0 0 15px white;
+            animation: scanMove 4s linear infinite; pointer-events: none; z-index: 2;
+        }
+        @keyframes scanMove { 0% { top: 0%; } 100% { top: 100%; } }
+
+        .routine-box { width: 550px; text-align: left; }
+        .routine-header { font-size: 1.2rem; color: #ED1D24; letter-spacing: 2px; margin-bottom: 10px; text-transform: uppercase; border-left: 3px solid #ED1D24; padding-left: 15px; }
+        
+        .hero-table { width: 100%; border-collapse: collapse; margin-top: 5px; background: rgba(255, 255, 255, 0.05); }
+        .hero-table th, .hero-table td { border: 1px solid rgba(255, 255, 255, 0.2); padding: 10px; text-align: left; }
+        .hero-table th { background: rgba(237, 29, 36, 0.2); text-transform: uppercase; font-size: 0.9rem; }
+
+        ol, ul { padding-left: 20px; margin: 0; }
+        ol { list-style: decimal-leading-zero; }
+        li { margin-bottom: 4px; font-size: 1.1rem; padding: 5px 15px; border-radius: 5px; transition: 0.3s; }
+        li:hover { background: rgba(255, 255, 255, 0.1); }
+        li a { color: white; text-decoration: none; }
+        li a:hover { color: #ED1D24; }
+
+        .back-btn { padding: 8px 20px; border: 2px solid white; background: transparent; color: white; text-transform: uppercase; cursor: pointer; letter-spacing: 2px; margin-top: 10px; transition: 0.3s; }
+        .back-btn:hover { background: white; color: black; }
+
+        .vignette { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle, transparent 20%, rgba(0,0,0,0.8) 100%); pointer-events: none; z-index: 10; }
+    </style>
+</head>
+<body>
+
+    <div class="vignette"></div>
+    <div id="bg-default" class="bg-layer"></div>
+    <div id="bg-cap" class="bg-layer"></div>
+    <div id="bg-iron" class="bg-layer"></div>
+    <div id="bg-thor" class="bg-layer"></div>
+
+    <audio id="main-audio" loop>
+        <source src="m audio.mp3" type="audio/mpeg">
+        <source src="m audio.wav" type="audio/wav">
+    </audio>
+
+    <section id="hero-selection">
+        <img src="m logo.png" class="marvel-logo">
+        <h1 class="assemble-text" style="font-size: 5.5rem;">Avengers, Assemble!</h1>
+        <p class="deploy-text">Which Avenger will you deploy?</p>
+        
+        <div class="hero-container">
+            <img src="m captain america.png" onclick="deployHero('cap')" class="hero-btn">
+            <img src="m iron man.png" onclick="deployHero('iron')" class="hero-btn">
+            <img src="m thor.png" onclick="deployHero('thor')" class="hero-btn">
+        </div>
+
+        <div class="audio-wrapper">
+            <button class="play-pause-btn" onclick="toggleAudio()" id="audio-control">▶</button>
+            <div class="track-info" id="track-status">COMMS: OFFLINE</div>
+        </div>
+    </section>
+
+    <section id="archive-section">
+        <h1 id="archive-title" class="assemble-text" style="font-size: 3.5rem;">Dossier Loading...</h1>
+        <p id="subject-name" class="deploy-text">SUBJECT: UNKNOWN</p>
+        
+        <div class="media-frame">
+            <img id="subject-gif" class="subject-media" src="">
+            <video id="subject-vid" class="subject-media" controls>
+                <source src="m vid.mp4" type="video/mp4">
+            </video>
+            <div class="scan-line"></div>
+        </div>
+
+        <div class="routine-box" id="routine-container">
+            <h2 id="routine-title" class="routine-header">ROUTINE DATA</h2>
+            <div id="list-wrapper"></div>
+        </div>
+        <button class="back-btn" onclick="returnToSelect()">Return to Selection</button>
+    </section>
+
+    <script>
+        const audio = document.getElementById('main-audio');
+        const audioBtn = document.getElementById('audio-control');
+        const trackStatus = document.getElementById('track-status');
+
+        function toggleAudio() {
+            if (audio.paused) {
+                audio.play();
+                audioBtn.innerText = "II";
+                trackStatus.innerText = "COMMS: ACTIVE";
+            } else {
+                audio.pause();
+                audioBtn.innerText = "▶";
+                trackStatus.innerText = "COMMS: OFFLINE";
+            }
+        }
+
+        const heroData = {
+            cap: {
+                title: "CAPTAIN AMERICA: THOUGHTS",
+                subject: "SUBJECT: STEVE ROGERS",
+                header: "WHAT’S MY MORNING ROUTINE AGAIN...?",
+                gif: "m 1st gif.gif",
+                type: "gif",
+                listTag: "ol",
+                bgClass: "show-cap",
+                list: [
+                    { text: "Eat Breakfast", link: "https://www.recipetineats.com/nagi-recipetin-eats/" },
+                    { text: "Take A Bath", link: "https://www.wikihow.com/Take-a-Bath" },
+                    { text: "Go To School", link: "https://www.westeamahead.org/blog/2023/7/24/back-to-school-success-6-tips-to-prepare-students" }
+                ]
+            },
+            iron: {
+                title: "IRON MAN: PROTOCOLS",
+                subject: "SUBJECT: TONY STARK",
+                header: "MY FAVORITE FILIPINO DISHES, HUH...",
+                type: "video",
+                listTag: "ul",
+                bgClass: "show-iron",
+                list: [
+                    { text: "Adobo", link: "https://panlasangpinoy.com/filipino-food-pork-adobo-recipe/" },
+                    { text: "Kare-Kare", link: "https://panlasangpinoy.com/kare-kare-recipe/" },
+                    { text: "Tinola", link: "https://panlasangpinoy.com/filipino-chicken-tinola-recipe/" }
+                ]
+            },
+            thor: {
+                title: "THOR: ODINSON LOGS",
+                subject: "SUBJECT: THOR",
+                header: "RELICS OF ASGARD",
+                gif: "m thor gif.gif",
+                type: "gif",
+                bgClass: "show-thor",
+                table: [
+                    ["Weapon", "Status"],
+                    ["Mjolnir", "Active"],
+                    ["Stormbreaker", "Forged"],
+                    ["Gungnir", "Locked"]
+                ]
+            }
+        };
+
+        function deployHero(heroKey) {
+            const data = heroData[heroKey];
+            const gifEl = document.getElementById('subject-gif');
+            const vidEl = document.getElementById('subject-vid');
+            
+            document.getElementById('archive-title').innerText = data.title;
+            document.getElementById('subject-name').innerText = data.subject;
+            document.getElementById('routine-title').innerText = data.header;
+            
+            gifEl.classList.remove('active');
+            vidEl.classList.remove('active');
+
+            if(data.type === "gif") {
+                gifEl.src = data.gif;
+                gifEl.classList.add('active');
+            } else {
+                vidEl.classList.add('active');
+            }
+            
+            const listWrapper = document.getElementById('list-wrapper');
+            listWrapper.innerHTML = "";
+
+            if(data.table) {
+                const table = document.createElement('table');
+                table.className = "hero-table";
+                data.table.forEach((row, index) => {
+                    const tr = document.createElement('tr');
+                    row.forEach(cell => {
+                        const td = document.createElement(index === 0 ? 'th' : 'td');
+                        td.innerText = cell;
+                        tr.appendChild(td);
+                    });
+                    table.appendChild(tr);
+                });
+                listWrapper.appendChild(table);
+            } else {
+                const newList = document.createElement(data.listTag || "ol");
+                data.list.forEach(item => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<a href="${item.link}" target="_blank">${item.text}</a>`;
+                    newList.appendChild(li);
+                });
+                listWrapper.appendChild(newList);
+            }
+            document.body.classList.add('show-archive', data.bgClass);
+        }
+
+        function returnToSelect() {
+            const video = document.getElementById('subject-vid');
+            video.pause();
+            video.currentTime = 0;
+            document.body.classList.remove('show-archive', 'show-cap', 'show-iron', 'show-thor');
+        }
+    </script>
+</body>
+</html>
